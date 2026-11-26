@@ -1,25 +1,32 @@
 package ml.univ.moviefinder;
 
 import android.os.Bundle;
-import android.util.Log;
+import android.widget.Toast;
 
+import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.GridLayoutManager;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import ml.univ.moviefinder.adapter.MovieAdapter;
 import ml.univ.moviefinder.databinding.ActivityMainBinding;
+import ml.univ.moviefinder.model.FakeData;
+import ml.univ.moviefinder.model.Movie;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final String TAG = "MovieFinder";
     private ActivityMainBinding binding;
+    private MovieAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        WindowCompat.enableEdgeToEdge(getWindow());
+        EdgeToEdge.enable(this);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
@@ -29,16 +36,27 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
+        adapter = new MovieAdapter(movie ->
+                Toast.makeText(this, movie.getTitle(), Toast.LENGTH_SHORT).show());
+        binding.rvMovies.setLayoutManager(
+                new GridLayoutManager(this, getResources().getInteger(R.integer.span_count)));
+        binding.rvMovies.setAdapter(adapter);
+        adapter.setMovies(FakeData.movies());
+
         binding.btnSearch.setOnClickListener(v -> onSearchClicked());
     }
 
     private void onSearchClicked() {
         String query = binding.etQuery.getText().toString().trim();
-        if (query.isEmpty()) {
-            binding.etQuery.setError(getString(R.string.msg_empty));
-            return;
+        List<Movie> result = new ArrayList<>();
+        for (Movie m : FakeData.movies()) {
+            if (m.getTitle().toLowerCase().contains(query.toLowerCase())) {
+                result.add(m);
+            }
         }
-        Log.d(TAG, "Recherche : " + query);
-        binding.tvMessage.setText(getString(R.string.msg_searching, query));
+        adapter.setMovies(result);
+        binding.tvMessage.setText(result.isEmpty()
+                ? getString(R.string.msg_no_result)
+                : getString(R.string.msg_welcome));
     }
 }

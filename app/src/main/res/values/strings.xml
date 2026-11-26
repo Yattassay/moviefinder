@@ -6,4 +6,6 @@
     <string name="msg_welcome">Saisissez un titre puis appuyez sur Rechercher</string>
     <string name="msg_empty">Saisissez un titre avant de rechercher</string>
     <string name="msg_searching">Recherche de « %1$s »…</string>
+    <string name="cd_poster">Affiche du film</string>
+    <string name="msg_no_result">Aucun film trouvé</string>
 </resources>
