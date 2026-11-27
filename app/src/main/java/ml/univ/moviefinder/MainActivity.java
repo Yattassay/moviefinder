@@ -1,6 +1,7 @@
 package ml.univ.moviefinder;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -8,24 +9,25 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import ml.univ.moviefinder.adapter.MovieAdapter;
 import ml.univ.moviefinder.databinding.ActivityMainBinding;
-import ml.univ.moviefinder.model.FakeData;
-import ml.univ.moviefinder.model.Movie;
+import ml.univ.moviefinder.viewmodel.MoviesViewModel;
 
 public class MainActivity extends AppCompatActivity {
 
+    private static final String TAG = "MovieFinder";
+
     private ActivityMainBinding binding;
     private MovieAdapter adapter;
+    private MoviesViewModel viewModel;          // NOUVEAU (a)
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Log.d(TAG, "onCreate");
         EdgeToEdge.enable(this);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -41,22 +43,54 @@ public class MainActivity extends AppCompatActivity {
         binding.rvMovies.setLayoutManager(
                 new GridLayoutManager(this, getResources().getInteger(R.integer.span_count)));
         binding.rvMovies.setAdapter(adapter);
-        adapter.setMovies(FakeData.movies());
+
+        // NOUVEAU (b) : la liste vient du ViewModel
+        viewModel = new ViewModelProvider(this).get(MoviesViewModel.class);
+        viewModel.getMovies().observe(this, list -> {
+            adapter.setMovies(list);
+            binding.tvMessage.setText(list.isEmpty()
+                    ? getString(R.string.msg_no_result)
+                    : getString(R.string.msg_welcome));
+        });
 
         binding.btnSearch.setOnClickListener(v -> onSearchClicked());
     }
 
+    // NOUVEAU (c) : la recherche est déléguée au ViewModel
     private void onSearchClicked() {
         String query = binding.etQuery.getText().toString().trim();
-        List<Movie> result = new ArrayList<>();
-        for (Movie m : FakeData.movies()) {
-            if (m.getTitle().toLowerCase().contains(query.toLowerCase())) {
-                result.add(m);
-            }
-        }
-        adapter.setMovies(result);
-        binding.tvMessage.setText(result.isEmpty()
-                ? getString(R.string.msg_no_result)
-                : getString(R.string.msg_welcome));
+        Log.d(TAG, "Recherche : " + query);
+        viewModel.search(query);
+    }
+
+    // Atelier 3.1 : cycle de vie
+    @Override
+    protected void onStart() {
+        super.onStart();
+        Log.d(TAG, "onStart");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Log.d(TAG, "onResume");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        Log.d(TAG, "onPause");
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        Log.d(TAG, "onStop");
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        Log.d(TAG, "onDestroy");
     }
 }
