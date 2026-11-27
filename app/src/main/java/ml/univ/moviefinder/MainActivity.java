@@ -1,5 +1,6 @@
 package ml.univ.moviefinder;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.Toast;
@@ -38,8 +39,13 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        adapter = new MovieAdapter(movie ->
-                Toast.makeText(this, movie.getTitle(), Toast.LENGTH_SHORT).show());
+        adapter = new MovieAdapter(movie -> {
+            Intent intent = new Intent(this, DetailActivity.class); // "ouvre DetailActivity"
+            intent.putExtra(DetailActivity.EXTRA_IMDB_ID, movie.getImdbId());
+            intent.putExtra(DetailActivity.EXTRA_TITLE, movie.getTitle());
+            intent.putExtra(DetailActivity.EXTRA_YEAR, movie.getYear());
+            startActivity(intent);                                  // on envoie la lettre
+        });
         binding.rvMovies.setLayoutManager(
                 new GridLayoutManager(this, getResources().getInteger(R.integer.span_count)));
         binding.rvMovies.setAdapter(adapter);
