@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -62,11 +63,12 @@ public class MainActivity extends AppCompatActivity {
 
         // 3.2 : la liste vient du ViewModel
         viewModel = new ViewModelProvider(this).get(MoviesViewModel.class);
-        viewModel.getMovies().observe(this, list -> {
-            adapter.setMovies(list);
-            binding.tvMessage.setText(list.isEmpty()
-                    ? getString(R.string.msg_no_result)
-                    : getString(R.string.msg_welcome));
+        // 4.4 : on observe la liste, le chargement et l'erreur
+        viewModel.getMovies().observe(this, adapter::setMovies);
+        viewModel.getLoading().observe(this, isLoading ->
+                binding.progress.setVisibility(isLoading ? View.VISIBLE : View.GONE));
+        viewModel.getError().observe(this, msg -> {
+            binding.tvMessage.setText(msg != null ? msg : getString(R.string.msg_welcome));
         });
 
         binding.btnSearch.setOnClickListener(v -> onSearchClicked());
@@ -106,6 +108,11 @@ public class MainActivity extends AppCompatActivity {
 
     private void onSearchClicked() {
         String query = binding.etQuery.getText().toString().trim();
+        // 4.4 : contrôle du champ vide rétabli
+        if (query.isEmpty()) {
+            binding.etQuery.setError(getString(R.string.msg_empty));
+            return;
+        }
         Log.d(TAG, "Recherche : " + query);
         viewModel.search(query);
     }
