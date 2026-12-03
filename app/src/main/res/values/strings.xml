@@ -8,4 +8,5 @@
     <string name="msg_searching">Recherche de « %1$s »…</string>
     <string name="cd_poster">Affiche du film</string>
     <string name="msg_no_result">Aucun film trouvé</string>
+    <string name="menu_favorites">Favoris</string>
 </resources>

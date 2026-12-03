@@ -9,4 +9,5 @@
     <string name="msg_searching">Searching for « %1$s »…</string>
     <string name="cd_poster">Movie poster</string>
     <string name="msg_no_result">No movie found</string>
+    <string name="menu_favorites">Favorites</string>
 </resources>
