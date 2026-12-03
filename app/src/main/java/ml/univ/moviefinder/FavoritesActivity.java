@@ -11,22 +11,15 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-
 import ml.univ.moviefinder.adapter.MovieAdapter;
-import ml.univ.moviefinder.data.FavoritesStore;
+import ml.univ.moviefinder.data.AppDatabase;
 import ml.univ.moviefinder.databinding.ActivityFavoritesBinding;
-import ml.univ.moviefinder.model.FakeData;
-import ml.univ.moviefinder.model.Movie;
 
 public class FavoritesActivity extends AppCompatActivity {
 
     // ViewBinding : classe générée à partir de activity_favorites.xml
     private ActivityFavoritesBinding binding;
     private MovieAdapter adapter;
-    private FavoritesStore store;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,19 +44,11 @@ public class FavoritesActivity extends AppCompatActivity {
                 new GridLayoutManager(this, getResources().getInteger(R.integer.span_count)));
         binding.rvFavorites.setAdapter(adapter);
 
-        store = new FavoritesStore(this);
-    }
-
-    // 3.5 : chargement dans onResume pour mettre à jour la liste au retour du détail
-    @Override
-    protected void onResume() {
-        super.onResume();
-        Set<String> ids = store.getAll();
-        List<Movie> favorites = new ArrayList<>();
-        for (Movie m : FakeData.movies()) {
-            if (ids.contains(m.getImdbId())) favorites.add(m);
-        }
-        adapter.setMovies(favorites);
-        binding.tvEmpty.setVisibility(favorites.isEmpty() ? View.VISIBLE : View.GONE);
+        // 4.6 : la liste vient de Room et se met à jour à chaque changement de la table
+        // (le chargement dans onResume n'est plus nécessaire)
+        AppDatabase.get(this).favoriteDao().getAll().observe(this, list -> {
+            adapter.setMovies(list);
+            binding.tvEmpty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
+        });
     }
 }

@@ -12,7 +12,8 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.bumptech.glide.Glide;
 
-import ml.univ.moviefinder.data.FavoritesStore;
+import ml.univ.moviefinder.data.AppDatabase;
+import ml.univ.moviefinder.data.FavoriteDao;
 import ml.univ.moviefinder.data.MovieRepository;
 import ml.univ.moviefinder.databinding.ActivityDetailBinding;
 import ml.univ.moviefinder.model.Movie;
@@ -25,8 +26,11 @@ public class DetailActivity extends AppCompatActivity {
     private ActivityDetailBinding binding;
     private String imdbId;
     private String title;
-    private FavoritesStore store;
     private final MovieRepository repository = new MovieRepository();
+    // 4.6 : favoris stockés avec Room
+    private FavoriteDao dao;
+    private Movie movie;          // film reçu de l'API (null tant qu'il n'est pas chargé)
+    private boolean isFavorite;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,12 +61,24 @@ public class DetailActivity extends AppCompatActivity {
             }
         });
 
-        // 3.5 : bouton favori
-        store = new FavoritesStore(this);
-        refreshFavoriteButton();
+        // 4.6 : bouton favori branché sur Room ; le libellé suit countById
+        dao = AppDatabase.get(this).favoriteDao();
+        dao.countById(imdbId).observe(this, count -> {
+            isFavorite = count != null && count > 0;
+            binding.btnFavorite.setText(isFavorite
+                    ? R.string.btn_remove_favorite
+                    : R.string.btn_add_favorite);
+        });
         binding.btnFavorite.setOnClickListener(v -> {
-            store.toggle(imdbId);
-            refreshFavoriteButton();
+            if (isFavorite) {
+                // la suppression ne se sert que de la clé primaire (imdbId)
+                Movie toDelete = movie != null ? movie : new Movie(imdbId, null, null, null);
+                AppDatabase.IO.execute(() -> dao.delete(toDelete));
+            } else if (movie != null) {
+                // on enregistre le film reçu de l'API
+                Movie toInsert = movie;
+                AppDatabase.IO.execute(() -> dao.insert(toInsert));
+            }
         });
 
         // 3.6 : Intent implicite, le système propose les applications de partage
@@ -76,6 +92,7 @@ public class DetailActivity extends AppCompatActivity {
 
     // 4.5 : remplit l'écran avec le film reçu de l'API
     private void showMovie(Movie movie) {
+        this.movie = movie;
         title = movie.getTitle();
         binding.tvDetailTitle.setText(orNotAvailable(movie.getTitle()));
         binding.tvDetailYear.setText(orNotAvailable(movie.getYear()));
@@ -103,12 +120,5 @@ public class DetailActivity extends AppCompatActivity {
             return getString(R.string.not_available);
         }
         return value;
-    }
-
-    // 3.5 : le libellé du bouton dépend de l'état favori du film
-    private void refreshFavoriteButton() {
-        binding.btnFavorite.setText(store.isFavorite(imdbId)
-                ? R.string.btn_remove_favorite
-                : R.string.btn_add_favorite);
     }
 }
