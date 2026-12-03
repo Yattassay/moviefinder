@@ -75,3 +75,15 @@ Android choisit automatiquement le dossier qui correspond à l'écran de l'appar
 2. **Le détail d'un favori était vide hors connexion.** Depuis l'écran Favoris en mode avion, le détail n'affichait qu'un `Toast` « Connexion impossible » alors que le film complet (genre, réalisateur, résumé…) est enregistré dans Room. Si l'appel réseau échoue, `DetailViewModel` lit maintenant la copie locale (`FavoriteDao.findById`, exécutée sur `AppDatabase.IO`) ; l'erreur n'est affichée que si le film n'est pas un favori.
 
 Petite correction associée : `MovieAdapter` utilise aussi `MovieFormatter.hasPoster` pour décider d'afficher l'image par défaut (même règle que l'écran de détail ; une adresse vide n'est plus envoyée à Glide).
+
+# Réponses — Séance 5 (atelier 5.4)
+
+## Q1. Permissions et sécurité
+
+| Sujet | À vérifier dans MovieFinder |
+|---|---|
+| Permission INTERNET | Déclarée dans `AndroidManifest.xml` (`android.permission.INTERNET`). C'est une permission « normale » : accordée à l'installation, sans fenêtre de demande. Aucune autre permission n'est nécessaire. |
+| Permissions dangereuses | Aucune. Caméra, localisation, contacts… exigent une demande à l'exécution ; MovieFinder n'en utilise aucune : c'est la meilleure situation. |
+| HTTPS | L'API est appelée en `https://` (`baseUrl("https://www.omdbapi.com/")` dans `ApiClient`), les affiches aussi (`https://m.media-amazon.com/...`) : le trafic est chiffré. Android bloque le HTTP en clair par défaut et le manifeste ne l'autorise pas (pas de `usesCleartextTraffic`). |
+| Clé API | Hors de Git : stockée dans `local.properties` (ignoré par `.gitignore`) et injectée dans `BuildConfig.OMDB_API_KEY` à la compilation. Vérifié : la clé n'apparaît dans aucun fichier suivi ni dans l'historique (`git log -p`). Elle reste extractible de l'APK : ne jamais publier une clé payante dans une application. |
+| Données locales | La base Room (`moviefinder.db`) est privée à l'application (dossier interne, inaccessible aux autres applications). Elle ne contient que des favoris (titre, année, affiche, résumé…) : aucune donnée sensible. |
