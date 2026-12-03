@@ -18,6 +18,9 @@ import ml.univ.moviefinder.data.MovieRepository;
 import ml.univ.moviefinder.databinding.ActivityDetailBinding;
 import ml.univ.moviefinder.model.Movie;
 
+import static ml.univ.moviefinder.util.MovieFormatter.hasPoster;
+import static ml.univ.moviefinder.util.MovieFormatter.valueOrDefault;
+
 public class DetailActivity extends AppCompatActivity {
 
     // 4.5 : seul l'identifiant IMDb est transmis, le reste vient de l'API
@@ -91,19 +94,21 @@ public class DetailActivity extends AppCompatActivity {
     }
 
     // 4.5 : remplit l'écran avec le film reçu de l'API
+    // 5.1 : les champs absents passent par MovieFormatter.valueOrDefault
     private void showMovie(Movie movie) {
         this.movie = movie;
         title = movie.getTitle();
-        binding.tvDetailTitle.setText(orNotAvailable(movie.getTitle()));
-        binding.tvDetailYear.setText(orNotAvailable(movie.getYear()));
-        binding.tvGenre.setText(getString(R.string.label_genre, orNotAvailable(movie.genre)));
-        binding.tvDirector.setText(getString(R.string.label_director, orNotAvailable(movie.director)));
-        binding.tvRuntime.setText(getString(R.string.label_runtime, orNotAvailable(movie.runtime)));
-        binding.tvRating.setText(getString(R.string.label_rating, orNotAvailable(movie.imdbRating)));
-        binding.tvPlot.setText(orNotAvailable(movie.plot));
+        binding.tvDetailTitle.setText(valueOrDefault(movie.getTitle()));
+        binding.tvDetailYear.setText(valueOrDefault(movie.getYear()));
+        binding.tvGenre.setText(getString(R.string.label_genre, valueOrDefault(movie.genre)));
+        binding.tvDirector.setText(getString(R.string.label_director, valueOrDefault(movie.director)));
+        binding.tvRuntime.setText(getString(R.string.label_runtime, valueOrDefault(movie.runtime)));
+        binding.tvRating.setText(getString(R.string.label_rating, valueOrDefault(movie.imdbRating)));
+        binding.tvPlot.setText(valueOrDefault(movie.plot));
 
         String poster = movie.getPoster();
-        if (poster == null || poster.equals("N/A")) {
+        // 5.1 : test de l'affiche délégué à MovieFormatter
+        if (!hasPoster(poster)) {
             binding.ivDetailPoster.setImageResource(R.drawable.ic_movie_placeholder);
         } else {
             Glide.with(binding.ivDetailPoster)
@@ -112,13 +117,5 @@ public class DetailActivity extends AppCompatActivity {
                     .error(R.drawable.ic_movie_placeholder)
                     .into(binding.ivDetailPoster);
         }
-    }
-
-    // 4.5 : OMDb renvoie "N/A" pour une valeur absente, on affiche « Non renseigné »
-    private String orNotAvailable(String value) {
-        if (value == null || value.isEmpty() || value.equals("N/A")) {
-            return getString(R.string.not_available);
-        }
-        return value;
     }
 }

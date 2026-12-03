@@ -15,7 +15,6 @@
     <string name="msg_no_favorite">No favorites</string>
     <string name="btn_share">Share</string>
     <string name="share_text">I recommend: %1$s</string>
-    <string name="not_available">Not available</string>
     <string name="label_genre">Genre: %1$s</string>
     <string name="label_director">Director: %1$s</string>
     <string name="label_runtime">Runtime: %1$s</string>
