@@ -87,12 +87,11 @@ public class MainActivity extends AppCompatActivity {
                         if (!response.isSuccessful() || body == null) {
                             Log.e(TAG, "OMDb : erreur HTTP " + response.code());
                         } else if ("True".equals(body.response)) {
-                            Log.d(TAG, "OMDb : " + body.title + " (" + body.year + ")");
-                            Log.d(TAG, "OMDb : genre = " + body.genre
-                                    + ", réalisateur = " + body.director
-                                    + ", note IMDb = " + body.imdbRating
-                                    + ", imdbID = " + body.imdbId);
-                            Log.d(TAG, "OMDb : résumé = " + body.plot);
+                            Log.d(TAG, "OMDb : titre = " + body.titre);
+                            Log.d(TAG, "OMDb : image = " + body.image);
+                            Log.d(TAG, "OMDb : dateSortie = " + body.dateSortie);
+                            Log.d(TAG, "OMDb : acteurs = " + body.acteurs);
+                            Log.d(TAG, "OMDb : realisateur = " + body.realisateur);
                         } else {
                             Log.e(TAG, "OMDb : " + body.error);
                         }
