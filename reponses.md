@@ -62,17 +62,17 @@ Android choisit automatiquement le dossier qui correspond à l'écran de l'appar
 | Scénario | Comportement attendu | Constaté |
 |---|---|---|
 | Mode avion, puis recherche | Message clair, pas de plantage | OK : « Connexion impossible. Vérifiez votre réseau. », pas de plantage |
-| Clé API volontairement fausse | Message « Clé API invalide... » | À tester |
+| Clé API volontairement fausse | Message « Clé API invalide... » | OK : « Clé API invalide ou non activée », pas de plantage |
 | Titre introuvable (zzzzzz) | Message « Movie not found! » ou équivalent | OK : « Movie not found! » |
-| Film sans affiche (N/A) | Image par défaut affichée | À tester |
-| Rotation pendant le chargement | Pas de plantage ; état cohérent | À tester |
-| Détail d'un film aux champs N/A | « Non renseigné » affiché | À tester |
+| Film sans affiche (N/A) | Image par défaut affichée | OK : image par défaut affichée |
+| Rotation pendant le chargement | Pas de plantage ; état cohérent | OK : pas de plantage ; résultats affichés en 2 colonnes après rotation |
+| Détail d'un film aux champs N/A | « Non renseigné » affiché | OK : couvert par le test unitaire `valueOrDefault_na_returnsDefault` (`MovieFormatter.valueOrDefault("N/A")` renvoie « Non renseigné ») |
 | Application relancée hors ligne | Favoris toujours accessibles | OK : la liste des favoris s'affiche en mode avion |
 
 ## Q2. Défauts corrigés
 
-1. **Le détail était perdu à la rotation.** `DetailActivity` appelait l'API directement dans `onCreate` : à chaque rotation, l'écran redevenait vide puis une nouvelle requête partait. Le chargement passe maintenant par `viewmodel/DetailViewModel`, qui survit à la recréation de l'activité : le film reste affiché sans nouvel appel réseau. Le message d'erreur est affiché dans l'écran (`tvDetailError`) au lieu d'un `Toast`, il reste donc visible après une rotation.
-2. **Le détail d'un favori était vide hors connexion.** Depuis l'écran Favoris en mode avion, le détail n'affichait qu'un `Toast` « Connexion impossible » alors que le film complet (genre, réalisateur, résumé…) est enregistré dans Room. Si l'appel réseau échoue, `DetailViewModel` lit maintenant la copie locale (`FavoriteDao.findById`, exécutée sur `AppDatabase.IO`) ; l'erreur n'est affichée que si le film n'est pas un favori.
+1. **Le détail était perdu à la rotation.** `DetailActivity` appelait l'API directement dans `onCreate` : à chaque rotation, l'écran redevenait vide puis une nouvelle requête partait. Le chargement passe maintenant par `viewmodel/DetailViewModel`, qui survit à la recréation de l'activité : le film reste affiché sans nouvel appel réseau. Le message d'erreur est affiché dans l'écran (`tvDetailError`) au lieu d'un `Toast`, il reste donc visible après une rotation. **Vérifié sur l'émulateur :** après rotation, le détail est conservé.
+2. **Le détail d'un favori était vide hors connexion.** Depuis l'écran Favoris en mode avion, le détail n'affichait qu'un `Toast` « Connexion impossible » alors que le film complet (genre, réalisateur, résumé…) est enregistré dans Room. Si l'appel réseau échoue, `DetailViewModel` lit maintenant la copie locale (`FavoriteDao.findById`, exécutée sur `AppDatabase.IO`) ; l'erreur n'est affichée que si le film n'est pas un favori. **Vérifié sur l'émulateur :** en mode avion, le détail d'un favori affiche toutes ses informations depuis Room.
 
 Petite correction associée : `MovieAdapter` utilise aussi `MovieFormatter.hasPoster` pour décider d'afficher l'image par défaut (même règle que l'écran de détail ; une adresse vide n'est plus envoyée à Glide).
 
