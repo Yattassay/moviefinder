@@ -2,6 +2,7 @@ package ml.univ.moviefinder;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -9,20 +10,23 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.bumptech.glide.Glide;
+
 import ml.univ.moviefinder.data.FavoritesStore;
+import ml.univ.moviefinder.data.MovieRepository;
 import ml.univ.moviefinder.databinding.ActivityDetailBinding;
+import ml.univ.moviefinder.model.Movie;
 
 public class DetailActivity extends AppCompatActivity {
 
-    // Les "noms" des informations transportées par l'Intent
+    // 4.5 : seul l'identifiant IMDb est transmis, le reste vient de l'API
     public static final String EXTRA_IMDB_ID = "extra_imdb_id";
-    public static final String EXTRA_TITLE   = "extra_title";
-    public static final String EXTRA_YEAR    = "extra_year";
 
     private ActivityDetailBinding binding;
     private String imdbId;
     private String title;
     private FavoritesStore store;
+    private final MovieRepository repository = new MovieRepository();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,11 +41,21 @@ public class DetailActivity extends AppCompatActivity {
             return insets;
         });
 
-        // On lit les informations reçues dans l'Intent
+        // On lit l'identifiant reçu dans l'Intent
         imdbId = getIntent().getStringExtra(EXTRA_IMDB_ID);
-        title = getIntent().getStringExtra(EXTRA_TITLE);
-        binding.tvDetailTitle.setText(title);
-        binding.tvDetailYear.setText(getIntent().getStringExtra(EXTRA_YEAR));
+
+        // 4.5 : détail depuis l'API (i=<imdbID>)
+        repository.detail(imdbId, new MovieRepository.ResultCallback<Movie>() {
+            @Override
+            public void onSuccess(Movie movie) {
+                showMovie(movie);
+            }
+
+            @Override
+            public void onError(String message) {
+                Toast.makeText(DetailActivity.this, message, Toast.LENGTH_LONG).show();
+            }
+        });
 
         // 3.5 : bouton favori
         store = new FavoritesStore(this);
@@ -58,6 +72,37 @@ public class DetailActivity extends AppCompatActivity {
             share.putExtra(Intent.EXTRA_TEXT, getString(R.string.share_text, title));
             startActivity(Intent.createChooser(share, getString(R.string.btn_share)));
         });
+    }
+
+    // 4.5 : remplit l'écran avec le film reçu de l'API
+    private void showMovie(Movie movie) {
+        title = movie.getTitle();
+        binding.tvDetailTitle.setText(orNotAvailable(movie.getTitle()));
+        binding.tvDetailYear.setText(orNotAvailable(movie.getYear()));
+        binding.tvGenre.setText(getString(R.string.label_genre, orNotAvailable(movie.genre)));
+        binding.tvDirector.setText(getString(R.string.label_director, orNotAvailable(movie.director)));
+        binding.tvRuntime.setText(getString(R.string.label_runtime, orNotAvailable(movie.runtime)));
+        binding.tvRating.setText(getString(R.string.label_rating, orNotAvailable(movie.imdbRating)));
+        binding.tvPlot.setText(orNotAvailable(movie.plot));
+
+        String poster = movie.getPoster();
+        if (poster == null || poster.equals("N/A")) {
+            binding.ivDetailPoster.setImageResource(R.drawable.ic_movie_placeholder);
+        } else {
+            Glide.with(binding.ivDetailPoster)
+                    .load(poster)
+                    .placeholder(R.drawable.ic_movie_placeholder)
+                    .error(R.drawable.ic_movie_placeholder)
+                    .into(binding.ivDetailPoster);
+        }
+    }
+
+    // 4.5 : OMDb renvoie "N/A" pour une valeur absente, on affiche « Non renseigné »
+    private String orNotAvailable(String value) {
+        if (value == null || value.isEmpty() || value.equals("N/A")) {
+            return getString(R.string.not_available);
+        }
+        return value;
     }
 
     // 3.5 : le libellé du bouton dépend de l'état favori du film

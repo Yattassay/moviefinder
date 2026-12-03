@@ -53,8 +53,6 @@ public class MainActivity extends AppCompatActivity {
         adapter = new MovieAdapter(movie -> {
             Intent intent = new Intent(this, DetailActivity.class);
             intent.putExtra(DetailActivity.EXTRA_IMDB_ID, movie.getImdbId());
-            intent.putExtra(DetailActivity.EXTRA_TITLE, movie.getTitle());
-            intent.putExtra(DetailActivity.EXTRA_YEAR, movie.getYear());
             startActivity(intent);
         });
         binding.rvMovies.setLayoutManager(

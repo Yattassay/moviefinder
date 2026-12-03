@@ -14,4 +14,9 @@
     <string name="msg_no_favorite">Aucun favori</string>
     <string name="btn_share">Partager</string>
     <string name="share_text">Je te conseille : %1$s</string>
+    <string name="not_available">Non renseigné</string>
+    <string name="label_genre">Genre : %1$s</string>
+    <string name="label_director">Réalisateur : %1$s</string>
+    <string name="label_runtime">Durée : %1$s</string>
+    <string name="label_rating">Note IMDb : %1$s</string>
 </resources>
