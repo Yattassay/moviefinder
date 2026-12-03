@@ -1,5 +1,6 @@
 package ml.univ.moviefinder;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
@@ -20,6 +21,7 @@ public class DetailActivity extends AppCompatActivity {
 
     private ActivityDetailBinding binding;
     private String imdbId;
+    private String title;
     private FavoritesStore store;
 
     @Override
@@ -37,7 +39,8 @@ public class DetailActivity extends AppCompatActivity {
 
         // On lit les informations reçues dans l'Intent
         imdbId = getIntent().getStringExtra(EXTRA_IMDB_ID);
-        binding.tvDetailTitle.setText(getIntent().getStringExtra(EXTRA_TITLE));
+        title = getIntent().getStringExtra(EXTRA_TITLE);
+        binding.tvDetailTitle.setText(title);
         binding.tvDetailYear.setText(getIntent().getStringExtra(EXTRA_YEAR));
 
         // 3.5 : bouton favori
@@ -46,6 +49,14 @@ public class DetailActivity extends AppCompatActivity {
         binding.btnFavorite.setOnClickListener(v -> {
             store.toggle(imdbId);
             refreshFavoriteButton();
+        });
+
+        // 3.6 : Intent implicite, le système propose les applications de partage
+        binding.btnShare.setOnClickListener(v -> {
+            Intent share = new Intent(Intent.ACTION_SEND);
+            share.setType("text/plain");
+            share.putExtra(Intent.EXTRA_TEXT, getString(R.string.share_text, title));
+            startActivity(Intent.createChooser(share, getString(R.string.btn_share)));
         });
     }
 

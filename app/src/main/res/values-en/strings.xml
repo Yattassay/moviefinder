@@ -13,4 +13,6 @@
     <string name="btn_add_favorite">Add to favorites</string>
     <string name="btn_remove_favorite">Remove from favorites</string>
     <string name="msg_no_favorite">No favorites</string>
+    <string name="btn_share">Share</string>
+    <string name="share_text">I recommend: %1$s</string>
 </resources>
