@@ -45,14 +45,12 @@ Android choisit automatiquement le dossier qui correspond à l'écran de l'appar
 
 ## Q1. Callbacks du cycle de vie de `MainActivity` observés dans Logcat (filtre `tag:MovieFinder`)
 
-> À vérifier sur l'émulateur : séquences attendues, à confirmer avec Logcat.
-
 | Action | Callbacks observés |
 |---|---|
 | Lancement de l'application | `onCreate` → `onStart` → `onResume` |
 | Bouton Home | `onPause` → `onStop` |
 | Retour à l'application depuis les applications récentes | `onStart` → `onResume` (pas de `onCreate` : l'activité existait encore) |
-| Bouton Retour | `onPause` → `onStop` → `onDestroy` |
+| Bouton Retour | `onPause` → `onStop` (pas de `onDestroy` : depuis Android 12, l'activité racine passe en arrière-plan au lieu d'être détruite) |
 | **Rotation de l'écran** | `onPause` → `onStop` → `onDestroy` → `onCreate` → `onStart` → `onResume` |
 
 À la rotation, l'activité est **détruite puis recréée** : ses champs sont perdus et, sans ViewModel, la liste filtrée revenait à l'état initial. Depuis l'atelier 3.2, la liste est conservée dans `MoviesViewModel`, qui survit à la recréation de l'activité.
