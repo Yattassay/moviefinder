@@ -16,7 +16,12 @@ import androidx.recyclerview.widget.GridLayoutManager;
 
 import ml.univ.moviefinder.adapter.MovieAdapter;
 import ml.univ.moviefinder.databinding.ActivityMainBinding;
+import ml.univ.moviefinder.model.OmdbResponse;
+import ml.univ.moviefinder.network.ApiClient;
 import ml.univ.moviefinder.viewmodel.MoviesViewModel;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -65,6 +70,39 @@ public class MainActivity extends AppCompatActivity {
         });
 
         binding.btnSearch.setOnClickListener(v -> onSearchClicked());
+
+        // Exercice : appel OMDb au premier lancement seulement (pas à chaque rotation)
+        if (savedInstanceState == null) {
+            fetchAvengers();
+        }
+    }
+
+    // Exercice : requête t=Avengers, résultat affiché dans Logcat (filtre tag:MovieFinder)
+    private void fetchAvengers() {
+        ApiClient.get().byTitle(BuildConfig.OMDB_API_KEY, "Avengers")
+                .enqueue(new Callback<OmdbResponse>() {
+                    @Override
+                    public void onResponse(Call<OmdbResponse> call, Response<OmdbResponse> response) {
+                        OmdbResponse body = response.body();
+                        if (!response.isSuccessful() || body == null) {
+                            Log.e(TAG, "OMDb : erreur HTTP " + response.code());
+                        } else if ("True".equals(body.response)) {
+                            Log.d(TAG, "OMDb : " + body.title + " (" + body.year + ")");
+                            Log.d(TAG, "OMDb : genre = " + body.genre
+                                    + ", réalisateur = " + body.director
+                                    + ", note IMDb = " + body.imdbRating
+                                    + ", imdbID = " + body.imdbId);
+                            Log.d(TAG, "OMDb : résumé = " + body.plot);
+                        } else {
+                            Log.e(TAG, "OMDb : " + body.error);
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<OmdbResponse> call, Throwable t) {
+                        Log.e(TAG, "OMDb : connexion impossible", t);
+                    }
+                });
     }
 
     private void onSearchClicked() {
