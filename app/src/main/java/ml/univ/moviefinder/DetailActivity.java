@@ -8,6 +8,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import ml.univ.moviefinder.data.FavoritesStore;
 import ml.univ.moviefinder.databinding.ActivityDetailBinding;
 
 public class DetailActivity extends AppCompatActivity {
@@ -19,6 +20,7 @@ public class DetailActivity extends AppCompatActivity {
 
     private ActivityDetailBinding binding;
     private String imdbId;
+    private FavoritesStore store;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,5 +39,20 @@ public class DetailActivity extends AppCompatActivity {
         imdbId = getIntent().getStringExtra(EXTRA_IMDB_ID);
         binding.tvDetailTitle.setText(getIntent().getStringExtra(EXTRA_TITLE));
         binding.tvDetailYear.setText(getIntent().getStringExtra(EXTRA_YEAR));
+
+        // 3.5 : bouton favori
+        store = new FavoritesStore(this);
+        refreshFavoriteButton();
+        binding.btnFavorite.setOnClickListener(v -> {
+            store.toggle(imdbId);
+            refreshFavoriteButton();
+        });
+    }
+
+    // 3.5 : le libellé du bouton dépend de l'état favori du film
+    private void refreshFavoriteButton() {
+        binding.btnFavorite.setText(store.isFavorite(imdbId)
+                ? R.string.btn_remove_favorite
+                : R.string.btn_add_favorite);
     }
 }

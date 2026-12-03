@@ -10,4 +10,7 @@
     <string name="cd_poster">Movie poster</string>
     <string name="msg_no_result">No movie found</string>
     <string name="menu_favorites">Favorites</string>
+    <string name="btn_add_favorite">Add to favorites</string>
+    <string name="btn_remove_favorite">Remove from favorites</string>
+    <string name="msg_no_favorite">No favorites</string>
 </resources>

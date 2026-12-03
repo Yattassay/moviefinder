@@ -9,4 +9,7 @@
     <string name="cd_poster">Affiche du film</string>
     <string name="msg_no_result">Aucun film trouvé</string>
     <string name="menu_favorites">Favoris</string>
+    <string name="btn_add_favorite">Ajouter aux favoris</string>
+    <string name="btn_remove_favorite">Retirer des favoris</string>
+    <string name="msg_no_favorite">Aucun favori</string>
 </resources>
