@@ -5,7 +5,9 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.KeyEvent;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -70,6 +72,17 @@ public class MainActivity extends AppCompatActivity {
         });
 
         binding.btnSearch.setOnClickListener(v -> onSearchClicked());
+
+        // 5.3 : la touche « Rechercher » du clavier (imeOptions="actionSearch") lance aussi la recherche
+        binding.etQuery.setOnEditorActionListener((v, actionId, event) -> {
+            boolean enter = event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                    && event.getAction() == KeyEvent.ACTION_DOWN;
+            if (actionId == EditorInfo.IME_ACTION_SEARCH || enter) {
+                onSearchClicked();
+                return true;
+            }
+            return false;
+        });
 
         // Exercice : appel OMDb au premier lancement seulement (pas à chaque rotation)
         if (savedInstanceState == null) {

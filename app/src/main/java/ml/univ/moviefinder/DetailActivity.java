@@ -68,6 +68,7 @@ public class DetailActivity extends AppCompatActivity {
             binding.btnFavorite.setText(isFavorite
                     ? R.string.btn_remove_favorite
                     : R.string.btn_add_favorite);
+            updateButtons();
         });
         binding.btnFavorite.setOnClickListener(v -> {
             if (isFavorite) {
@@ -83,11 +84,20 @@ public class DetailActivity extends AppCompatActivity {
 
         // 3.6 : Intent implicite, le système propose les applications de partage
         binding.btnShare.setOnClickListener(v -> {
+            if (movie == null) return; // 5.3 : jamais « Je te conseille : null »
             Intent share = new Intent(Intent.ACTION_SEND);
             share.setType("text/plain");
             share.putExtra(Intent.EXTRA_TEXT, getString(R.string.share_text, title));
             startActivity(Intent.createChooser(share, getString(R.string.btn_share)));
         });
+        updateButtons();
+    }
+
+    // 5.3 : tant que le film n'est pas chargé (ex. hors ligne, film non favori), on ne peut
+    // ni le partager ni l'ajouter aux favoris ; le retrait d'un favori reste toujours possible
+    private void updateButtons() {
+        binding.btnShare.setEnabled(movie != null);
+        binding.btnFavorite.setEnabled(movie != null || isFavorite);
     }
 
     // 4.5 : remplit l'écran avec le film reçu de l'API
@@ -95,6 +105,7 @@ public class DetailActivity extends AppCompatActivity {
     private void showMovie(Movie movie) {
         this.movie = movie;
         title = movie.getTitle();
+        updateButtons();
         binding.tvDetailTitle.setText(valueOrDefault(movie.getTitle()));
         binding.tvDetailYear.setText(valueOrDefault(movie.getYear()));
         binding.tvGenre.setText(getString(R.string.label_genre, valueOrDefault(movie.genre)));
