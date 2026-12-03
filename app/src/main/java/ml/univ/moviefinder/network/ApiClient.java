@@ -3,7 +3,7 @@ package ml.univ.moviefinder.network;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
-// Exercice : client Retrofit unique pour toute l'application
+// Exercice puis 4.3 : client Retrofit unique pour toute l'application
 public final class ApiClient {
     private static OmdbApi api;
 
