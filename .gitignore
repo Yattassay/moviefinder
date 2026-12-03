@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Fichiers de l'assistant Claude Code (hors TP)
+/CLAUDE.md
+/.claude/
