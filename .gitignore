@@ -16,3 +16,9 @@ local.properties
 # Fichiers de l'assistant Claude Code (hors TP)
 /CLAUDE.md
 /.claude/
+# 5.5 : APK signé et clés de signature (jamais dans Git)
+/app/release/
+*.apk
+*.aab
+*.jks
+*.keystore
