@@ -9,6 +9,7 @@ import java.util.List;
 import ml.univ.moviefinder.R;
 import ml.univ.moviefinder.databinding.ItemMovieBinding;
 import ml.univ.moviefinder.model.Movie;
+import ml.univ.moviefinder.util.MovieFormatter;
 public class MovieAdapter
         extends RecyclerView.Adapter<MovieAdapter.MovieViewHolder> {
     public interface OnMovieClickListener {
@@ -49,8 +50,9 @@ public class MovieAdapter
             b.tvTitle.setText(movie.getTitle());
             b.tvYear.setText(movie.getYear());
             // 4.5 : affiche chargée par Glide (OMDb renvoie "N/A" s'il n'y en a pas)
+            // 5.3 : même test que le détail (MovieFormatter.hasPoster), une chaîne vide n'est plus envoyée à Glide
             String poster = movie.getPoster();
-            if (poster == null || poster.equals("N/A")) {
+            if (!MovieFormatter.hasPoster(poster)) {
                 b.ivPoster.setImageResource(R.drawable.ic_movie_placeholder);
             } else {
                 Glide.with(b.ivPoster)

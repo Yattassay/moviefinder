@@ -54,3 +54,24 @@ Android choisit automatiquement le dossier qui correspond à l'écran de l'appar
 | **Rotation de l'écran** | `onPause` → `onStop` → `onDestroy` → `onCreate` → `onStart` → `onResume` |
 
 À la rotation, l'activité est **détruite puis recréée** : ses champs sont perdus et, sans ViewModel, la liste filtrée revenait à l'état initial. Depuis l'atelier 3.2, la liste est conservée dans `MoviesViewModel`, qui survit à la recréation de l'activité.
+
+# Réponses — Séance 5 (atelier 5.3)
+
+## Q1. Tableau de robustesse : scénarios d'échec
+
+| Scénario | Comportement attendu | Constaté |
+|---|---|---|
+| Mode avion, puis recherche | Message clair, pas de plantage | OK : « Connexion impossible. Vérifiez votre réseau. », pas de plantage |
+| Clé API volontairement fausse | Message « Clé API invalide... » | À tester |
+| Titre introuvable (zzzzzz) | Message « Movie not found! » ou équivalent | OK : « Movie not found! » |
+| Film sans affiche (N/A) | Image par défaut affichée | À tester |
+| Rotation pendant le chargement | Pas de plantage ; état cohérent | À tester |
+| Détail d'un film aux champs N/A | « Non renseigné » affiché | À tester |
+| Application relancée hors ligne | Favoris toujours accessibles | OK : la liste des favoris s'affiche en mode avion |
+
+## Q2. Défauts corrigés
+
+1. **Le détail était perdu à la rotation.** `DetailActivity` appelait l'API directement dans `onCreate` : à chaque rotation, l'écran redevenait vide puis une nouvelle requête partait. Le chargement passe maintenant par `viewmodel/DetailViewModel`, qui survit à la recréation de l'activité : le film reste affiché sans nouvel appel réseau. Le message d'erreur est affiché dans l'écran (`tvDetailError`) au lieu d'un `Toast`, il reste donc visible après une rotation.
+2. **Le détail d'un favori était vide hors connexion.** Depuis l'écran Favoris en mode avion, le détail n'affichait qu'un `Toast` « Connexion impossible » alors que le film complet (genre, réalisateur, résumé…) est enregistré dans Room. Si l'appel réseau échoue, `DetailViewModel` lit maintenant la copie locale (`FavoriteDao.findById`, exécutée sur `AppDatabase.IO`) ; l'erreur n'est affichée que si le film n'est pas un favori.
+
+Petite correction associée : `MovieAdapter` utilise aussi `MovieFormatter.hasPoster` pour décider d'afficher l'image par défaut (même règle que l'écran de détail ; une adresse vide n'est plus envoyée à Glide).

@@ -2,21 +2,22 @@ package ml.univ.moviefinder;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Toast;
+import android.view.View;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.bumptech.glide.Glide;
 
 import ml.univ.moviefinder.data.AppDatabase;
 import ml.univ.moviefinder.data.FavoriteDao;
-import ml.univ.moviefinder.data.MovieRepository;
 import ml.univ.moviefinder.databinding.ActivityDetailBinding;
 import ml.univ.moviefinder.model.Movie;
+import ml.univ.moviefinder.viewmodel.DetailViewModel;
 
 import static ml.univ.moviefinder.util.MovieFormatter.hasPoster;
 import static ml.univ.moviefinder.util.MovieFormatter.valueOrDefault;
@@ -29,7 +30,6 @@ public class DetailActivity extends AppCompatActivity {
     private ActivityDetailBinding binding;
     private String imdbId;
     private String title;
-    private final MovieRepository repository = new MovieRepository();
     // 4.6 : favoris stockés avec Room
     private FavoriteDao dao;
     private Movie movie;          // film reçu de l'API (null tant qu'il n'est pas chargé)
@@ -52,17 +52,14 @@ public class DetailActivity extends AppCompatActivity {
         imdbId = getIntent().getStringExtra(EXTRA_IMDB_ID);
 
         // 4.5 : détail depuis l'API (i=<imdbID>)
-        repository.detail(imdbId, new MovieRepository.ResultCallback<Movie>() {
-            @Override
-            public void onSuccess(Movie movie) {
-                showMovie(movie);
-            }
-
-            @Override
-            public void onError(String message) {
-                Toast.makeText(DetailActivity.this, message, Toast.LENGTH_LONG).show();
-            }
+        // 5.3 : chargé par DetailViewModel, qui survit à la rotation ; l'erreur reste affichée à l'écran
+        DetailViewModel viewModel = new ViewModelProvider(this).get(DetailViewModel.class);
+        viewModel.getMovie().observe(this, this::showMovie);
+        viewModel.getError().observe(this, msg -> {
+            binding.tvDetailError.setText(msg);
+            binding.tvDetailError.setVisibility(msg != null ? View.VISIBLE : View.GONE);
         });
+        viewModel.load(imdbId);
 
         // 4.6 : bouton favori branché sur Room ; le libellé suit countById
         dao = AppDatabase.get(this).favoriteDao();

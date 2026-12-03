@@ -24,6 +24,16 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_movie_placeholder" />
 
+            <!-- 5.3 : erreur de chargement du détail (reste affichée après rotation) -->
+            <TextView
+                android:id="@+id/tvDetailError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:textColor="?attr/colorError"
+                android:textSize="16sp"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/tvDetailTitle"
                 android:layout_width="match_parent"
